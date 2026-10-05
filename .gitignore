@@ -1,0 +1,35 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs & Temp
+*.log
+tmp/
+log/
+
+# Backend (Rails)
+backend/tmp/
+backend/log/
+backend/storage/
+backend/vendor/bundle/
+backend/config/master.key
+backend/config/credentials/*.key
+backend/.rspec_status
+
+# Frontend (React / Vite)
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+frontend/coverage/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
