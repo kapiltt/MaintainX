@@ -47,5 +47,4 @@ class InvoicePolicy < ApplicationPolicy
   def generate_from_expense?
     create?
   end
-
 end

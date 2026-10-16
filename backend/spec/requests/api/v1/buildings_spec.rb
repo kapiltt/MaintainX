@@ -146,14 +146,14 @@ RSpec.describe "Api::V1::Buildings and Units", type: :request do
 
       get "/api/v1/organizations/#{org.id}/buildings", headers: auth_headers_for(tenant_user), as: :json
       expect(response).to have_http_status(:ok)
-      expect(json_body["data"].map { |b| b["id"] }).to eq([resident_building.id])
+      expect(json_body["data"].map { |b| b["id"] }).to eq([ resident_building.id ])
 
       get "/api/v1/organizations/#{org.id}/buildings/#{other_building.id}", headers: auth_headers_for(tenant_user), as: :json
       expect(response).to have_http_status(:forbidden)
 
       get "/api/v1/organizations/#{org.id}/buildings/#{resident_building.id}/units", headers: auth_headers_for(tenant_user), as: :json
       expect(response).to have_http_status(:ok)
-      expect(json_body["data"].map { |u| u["id"] }).to eq([my_unit.id])
+      expect(json_body["data"].map { |u| u["id"] }).to eq([ my_unit.id ])
 
       get "/api/v1/organizations/#{org.id}/buildings/#{resident_building.id}/units/#{neighbor_unit.id}",
           headers: auth_headers_for(tenant_user),

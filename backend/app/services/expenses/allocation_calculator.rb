@@ -12,11 +12,11 @@ module Expenses
       @allocation_method = allocation_method.to_s
       raw_config = if allocation_config.respond_to?(:to_unsafe_h)
                      allocation_config.to_unsafe_h
-                   elsif allocation_config.respond_to?(:to_h)
+      elsif allocation_config.respond_to?(:to_h)
                      allocation_config.to_h
-                   else
+      else
                      {}
-                   end
+      end
       @config = raw_config.deep_stringify_keys
     end
 
@@ -162,7 +162,7 @@ module Expenses
         BigDecimal(unit.area_sqft.to_s)
       when "person_based"
         excluded_count = person_exclusions.dig(unit.id, :excluded_persons).to_i
-        effective_persons = [unit.occupants_count.to_i - excluded_count, 0].max
+        effective_persons = [ unit.occupants_count.to_i - excluded_count, 0 ].max
         BigDecimal(effective_persons.to_s)
       when "floor_based"
         floor_weights = @config["floor_weights"] || {}
@@ -221,7 +221,7 @@ module Expenses
       remaining_cents = total_cents - included_items.sum { |i| i[:floored_cents] }
       if remaining_cents.positive?
         included_items
-          .sort_by { |i| [-i[:remainder], i[:unit].unit_number] }
+          .sort_by { |i| [ -i[:remainder], i[:unit].unit_number ] }
           .first(remaining_cents)
           .each { |i| i[:floored_cents] += 1 }
       end

@@ -28,5 +28,4 @@ class PaymentPolicy < ApplicationPolicy
   def reverse?
     verify?
   end
-
 end

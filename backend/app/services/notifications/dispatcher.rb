@@ -16,7 +16,7 @@ module Notifications
     def self.unit_recipient_ids(unit)
       return [] unless unit
 
-      [unit.owner_user_id, unit.tenant_user_id].compact.uniq
+      [ unit.owner_user_id, unit.tenant_user_id ].compact.uniq
     end
 
     def self.building_role_user_ids(building:, roles:, exclude_user_id: nil)
@@ -32,7 +32,7 @@ module Notifications
                                        .where(building_id: building.id, user_id: active_org_user_ids, role: roles)
                                        .pluck(:user_id)
       ids = (org_role_ids + bld_role_ids).uniq
-      exclude_user_id ? ids - [exclude_user_id] : ids
+      exclude_user_id ? ids - [ exclude_user_id ] : ids
     end
   end
 end

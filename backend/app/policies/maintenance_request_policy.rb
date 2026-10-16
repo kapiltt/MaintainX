@@ -48,5 +48,4 @@ class MaintenanceRequestPolicy < ApplicationPolicy
 
     allows_building?(record.building, "maintenance:assign")
   end
-
 end

@@ -34,17 +34,17 @@ class Invoice < ApplicationRecord
 
     verified_paid = BigDecimal(payments.where(status: "verified").sum(:amount).to_s).round(2)
     total = BigDecimal(total_amount.to_s).round(2)
-    remaining = [total - verified_paid, BigDecimal("0.00")].max
+    remaining = [ total - verified_paid, BigDecimal("0.00") ].max
 
     new_status = if remaining.zero?
                    "paid"
-                 elsif due_on < Date.current
+    elsif due_on < Date.current
                    "overdue"
-                 elsif verified_paid.positive?
+    elsif verified_paid.positive?
                    "partially_paid"
-                 else
+    else
                    "unpaid"
-                 end
+    end
 
     update!(
       paid_amount: verified_paid,

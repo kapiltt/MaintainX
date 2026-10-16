@@ -31,7 +31,7 @@ RSpec.describe "Api::V1::Organizations", type: :request do
 
       expect(response).to have_http_status(:ok)
       names = json_body["data"].map { |o| o["name"] }
-      expect(names).to eq(["My Org"])
+      expect(names).to eq([ "My Org" ])
     end
   end
 

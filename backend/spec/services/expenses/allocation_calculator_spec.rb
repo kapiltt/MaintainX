@@ -27,7 +27,7 @@ RSpec.describe Expenses::AllocationCalculator do
     expect(result.data[:allocated_total]).to eq(BigDecimal("100.00"))
 
     amounts = result.data[:allocations].select { |r| r[:included] }.map { |r| r[:amount] }
-    expect(amounts).to match_array([BigDecimal("33.34"), BigDecimal("33.33"), BigDecimal("33.33")])
+    expect(amounts).to match_array([ BigDecimal("33.34"), BigDecimal("33.33"), BigDecimal("33.33") ])
 
     excluded = result.data[:allocations].find { |r| r[:unit].id == common.id }
     expect(excluded[:included]).to be false
@@ -99,7 +99,7 @@ RSpec.describe Expenses::AllocationCalculator do
       building: building,
       amount: "300.00",
       allocation_method: "floor_based",
-      allocation_config: { floor_ids: [floor1.id] }
+      allocation_config: { floor_ids: [ floor1.id ] }
     ).call
 
     expect(result).to be_success
@@ -115,7 +115,7 @@ RSpec.describe Expenses::AllocationCalculator do
       building: building,
       amount: "500.00",
       allocation_method: "region_based",
-      allocation_config: { region_ids: [region_north.id] }
+      allocation_config: { region_ids: [ region_north.id ] }
     ).call
 
     expect(result).to be_success
@@ -132,8 +132,8 @@ RSpec.describe Expenses::AllocationCalculator do
       amount: "200.00",
       allocation_method: "selected_units",
       allocation_config: {
-        unit_ids: [u1.id, u2.id],
-        excluded_units: [{ unit_id: u2.id, reason: "Owner exemption granted" }]
+        unit_ids: [ u1.id, u2.id ],
+        excluded_units: [ { unit_id: u2.id, reason: "Owner exemption granted" } ]
       }
     ).call
 

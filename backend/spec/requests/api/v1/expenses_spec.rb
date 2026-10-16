@@ -111,7 +111,7 @@ RSpec.describe "Api::V1::Expenses", type: :request do
         as: :json
     expect(response).to have_http_status(:ok)
     titles = json_body["data"].map { |e| e["title"] }
-    expect(titles).to eq(["Published Bill"])
+    expect(titles).to eq([ "Published Bill" ])
 
     get "/api/v1/organizations/#{org.id}/buildings/#{building.id}/expenses/#{draft_exp.id}",
         headers: auth_headers_for(owner),

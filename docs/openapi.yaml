@@ -1,0 +1,547 @@
+openapi: 3.0.3
+info:
+  title: MaintainX API
+  version: 1.0.0
+  description: Phase 1 Enterprise Multi-Tenant Authentication & Organization Foundation API
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development server
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        first_name: { type: string }
+        last_name: { type: string }
+        full_name: { type: string }
+        email: { type: string, format: email }
+        active: { type: boolean }
+        super_admin: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    Organization:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        status: { type: string, enum: [active, suspended, archived] }
+        current_user_role:
+          type: string
+          nullable: true
+          enum: [building_admin, treasurer, owner, tenant, viewer, maintenance_staff]
+        current_user_role_label: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    OrganizationMembership:
+      type: object
+      properties:
+        id: { type: integer }
+        user_id: { type: integer }
+        organization_id: { type: integer }
+        role:
+          type: string
+          enum: [building_admin, treasurer, owner, tenant, viewer, maintenance_staff]
+        role_label: { type: string }
+        status: { type: string, enum: [active, invited, suspended] }
+        joined_at: { type: string, format: date-time, nullable: true }
+        user:
+          $ref: '#/components/schemas/User'
+    ErrorResponse:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: object }
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service healthy
+  /auth/register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [first_name, last_name, email, password, password_confirmation]
+              properties:
+                first_name: { type: string }
+                last_name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 6 }
+                password_confirmation: { type: string }
+      responses:
+        '201':
+          description: User registered
+        '422':
+          description: Validation error
+  /auth/login:
+    post:
+      summary: Authenticate user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200':
+          description: Authenticated
+        '401':
+          description: Invalid credentials
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token and issue new access token
+      responses:
+        '200':
+          description: Token refreshed
+        '401':
+          description: Invalid, expired, or reused refresh token
+  /auth/logout:
+    delete:
+      summary: Revoke refresh token and denylist current access token
+      responses:
+        '200':
+          description: Logged out
+  /auth/me:
+    get:
+      summary: Get current authenticated user and organization memberships
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Current user profile
+        '401':
+          description: Unauthorized
+  /organizations:
+    get:
+      summary: List organizations accessible to current user
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of organizations
+    post:
+      summary: Create a new organization
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                organization:
+                  type: object
+                  required: [name]
+                  properties:
+                    name: { type: string }
+                    slug: { type: string }
+      responses:
+        '201':
+          description: Organization created
+  /organizations/{id}:
+    get:
+      summary: Get organization details
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Organization details
+        '403':
+          description: Forbidden
+    patch:
+      summary: Update organization details
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Organization updated
+        '403':
+          description: Forbidden
+  /organizations/{id}/members:
+    get:
+      summary: List organization members
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: List of members
+    post:
+      summary: Add member to organization
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '201':
+          description: Member added
+  /organizations/{id}/members/{membership_id}:
+    patch:
+      summary: Update organization membership role or status
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: membership_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Membership updated
+  /organizations/{organization_id}/buildings:
+    get:
+      summary: List buildings in an organization
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: organization_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: List of buildings
+    post:
+      summary: Create a building in an organization
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: organization_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '201':
+          description: Building created
+  /organizations/{organization_id}/buildings/{building_id}/structure:
+    get:
+      summary: Get building regions, wings, and floors
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: organization_id
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: building_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Building structure
+  /organizations/{organization_id}/buildings/{building_id}/units:
+    get:
+      summary: List units in a building
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: organization_id
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: building_id
+          required: true
+          schema: { type: integer }
+        - in: query
+          name: unit_type
+          schema: { type: string, enum: [apartment, office, hall, parking, common_facility] }
+      responses:
+        '200':
+          description: List of units
+    post:
+      summary: Create a unit in a building
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: organization_id
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: building_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '201':
+          description: Unit created
+  /organizations/{organization_id}/buildings/{building_id}/members:
+    get:
+      summary: List building-specific role overrides
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: organization_id
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: building_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: List of building memberships
+    post:
+      summary: Assign or update a building-specific role override
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: organization_id
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: building_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '201':
+          description: Building role assigned
+  /organizations/{organization_id}/expense_categories:
+    get:
+      summary: List expense categories for an organization
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: organization_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: List of expense categories
+    post:
+      summary: Create an expense category
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: organization_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '201':
+          description: Expense category created
+  /organizations/{organization_id}/buildings/{building_id}/expenses:
+    get:
+      summary: List building expenses
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: organization_id
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: building_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: List of expenses
+    post:
+      summary: Create a draft expense
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: organization_id
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: building_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '201':
+          description: Draft expense created
+  /organizations/{organization_id}/buildings/{building_id}/expenses/preview:
+    post:
+      summary: Preview expense allocation across building units
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: organization_id
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: building_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Allocation preview with exact reconciliation
+  /organizations/{organization_id}/buildings/{building_id}/expenses/{id}/publish:
+    post:
+      summary: Publish expense and persist immutable allocation snapshot
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: organization_id
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: building_id
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Expense published
+  /organizations/{organization_id}/buildings/{building_id}/invoices:
+    get:
+      summary: List invoices in a building
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: organization_id
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: building_id
+          required: true
+          schema: { type: integer }
+        - in: query
+          name: status
+          schema: { type: string, enum: [unpaid, partially_paid, paid, overdue, void] }
+      responses:
+        '200':
+          description: List of invoices
+    post:
+      summary: Create a monthly or one-time invoice
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Invoice created
+  /organizations/{organization_id}/buildings/{building_id}/invoices/generate_from_expense:
+    post:
+      summary: Generate unit invoices from a published expense
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Invoices generated
+  /organizations/{organization_id}/buildings/{building_id}/invoices/{invoice_id}/payments:
+    post:
+      summary: Submit a full or partial payment for an invoice
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Payment submitted
+  /organizations/{organization_id}/buildings/{building_id}/payments/{id}/verify:
+    post:
+      summary: Verify a pending payment
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Payment verified
+  /organizations/{organization_id}/buildings/{building_id}/payments/{id}/reverse:
+    post:
+      summary: Reverse a verified payment and recalculate invoice balance
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Payment reversed
+  /organizations/{organization_id}/buildings/{building_id}/reports/financial_summary:
+    get:
+      summary: Get building financial and operational summary
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Financial summary report
+  /organizations/{organization_id}/buildings/{building_id}/maintenance_requests:
+    get:
+      summary: List maintenance requests / work orders
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of maintenance requests
+    post:
+      summary: Submit a maintenance request
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Maintenance request created
+  /organizations/{organization_id}/buildings/{building_id}/maintenance_requests/{id}/assign:
+    post:
+      summary: Assign a work order to a staff member
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Work order assigned
+  /organizations/{organization_id}/notifications:
+    get:
+      summary: List notifications for current user
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of notifications
+  /organizations/{organization_id}/buildings/{building_id}/invoices/{id}/void:
+    post:
+      summary: Void an unpaid invoice with no pending or verified payments
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Invoice voided

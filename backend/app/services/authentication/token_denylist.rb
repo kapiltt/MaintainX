@@ -7,7 +7,7 @@ module Authentication
     def self.revoke!(jti:, exp:)
       return if jti.blank?
 
-      ttl = [exp.to_i - Time.now.to_i, 1].max
+      ttl = [ exp.to_i - Time.now.to_i, 1 ].max
       redis_client.setex("#{KEY_PREFIX}#{jti}", ttl, "1")
     rescue Redis::BaseError => e
       Rails.logger.error("[TokenDenylist] Redis error on revoke!: #{e.message}")

@@ -48,7 +48,7 @@ module Authentication
         user_agent: user_agent&.slice(0, 255),
         ip_address: ip_address&.slice(0, 64)
       )
-      [raw_token, record]
+      [ raw_token, record ]
     end
   end
 end

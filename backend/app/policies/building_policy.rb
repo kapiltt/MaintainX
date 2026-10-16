@@ -94,6 +94,6 @@ class BuildingPolicy < ApplicationPolicy
     return true unless %w[owner tenant].include?(role)
 
     user.building_memberships.active.exists?(building_id: building.id) ||
-      building.units.exists?(["owner_user_id = :uid OR tenant_user_id = :uid", { uid: user.id }])
+      building.units.exists?([ "owner_user_id = :uid OR tenant_user_id = :uid", { uid: user.id } ])
   end
 end

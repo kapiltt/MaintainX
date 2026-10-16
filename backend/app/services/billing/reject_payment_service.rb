@@ -35,7 +35,7 @@ module Billing
       end
 
       recipient_ids = (
-        [@payment.submitted_by_user_id] +
+        [ @payment.submitted_by_user_id ] +
         Notifications::Dispatcher.unit_recipient_ids(@payment.invoice.unit)
       ).compact.uniq
       Notifications::Dispatcher.notify_users(
